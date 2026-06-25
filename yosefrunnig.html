@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>חדר בריחה מקראי: סיפורי יוסף</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: {
+                            DEFAULT: '#F4EAD4',
+                            dark: '#E2D4B7',
+                            light: '#FAF4E8'
+                        },
+                        desert: {
+                            50: '#fdf8f2',
+                            100: '#fbeee0',
+                            200: '#f7dbc1',
+                            300: '#f1bd93',
+                            400: '#ea9961',
+                            500: '#e27734',
+                            600: '#d45d22',
+                            700: '#b0451b',
+                            800: '#8c351a',
+                            900: '#712d19',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['David Libre', 'Frank Ruhl Libre', 'serif'],
+                        sans: ['Assistant', 'Segoe UI', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=David+Libre:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* אופטימיזציה קשיחה למובייל למניעת תופעות דפדפן לא רצויות */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            box-sizing: border-box;
+        }
+        body {
+            /* מניעת גלילה קפיצית באייפון */
+            overscroll-behavior-y: contain; 
+        }
+        .parchment-texture {
+            background-color: #F4EAD4;
+            background-image: radial-gradient(#faf4e8 1px, transparent 0), radial-gradient(#ebdcb9 1px, transparent 0);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+        /* אפקט רעד במקרה של טעות */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+            20%, 40%, 60%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* מניעת זום מציק באייפון */
+        input[type="text"], textarea, select {
+            font-size: 16px !important;
+        }
+    </style>
+</head>
+<body class="bg-stone-900 text-stone-800 font-sans min-h-screen flex flex-col antialiased selection:bg-amber-200 overflow-x-hidden">
+
+    <!-- מנוע סאונד מוגן ובטוח למובייל -->
+    <script>
+        const AudioSynth = {
+            ctx: null,
+            init() {
+                try {
+                    if (!this.ctx) {
+                        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {
+                    console.log("AudioContext blocked or not supported.");
+                }
+            },
+            playSuccess() {
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(261.63, now); // C4
+                    osc.frequency.setValueAtTime(329.63, now + 0.1); // E4
+                    osc.frequency.setValueAtTime(392.00, now + 0.2); // G4
+                    osc.frequency.setValueAtTime(523.25, now + 0.3); // C5
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } catch (err) { }
+            },
+            playWrong() {
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, now);
+                    osc.frequency.linearRampToValueAtTime(65, now + 0.35);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } catch (err) { }
+            },
+            playClick() {
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(500, now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                } catch (err) { }
+            }
+        };
+
+        // הפעלה בטוחה של השמע בנגיעה ראשונה במובייל
+        const unlockAudio = () => {
+            AudioSynth.init();
+            document.removeEventListener('touchstart', unlockAudio);
+            document.removeEventListener('click', unlockAudio);
+        };
+        document.addEventListener('touchstart', unlockAudio, { passive: true });
+        document.addEventListener('click', unlockAudio);
+    </script>
+
+    <!-- Main Container -->
+    <div id="app" class="flex-grow flex flex-col max-w-6xl w-full mx-auto p-2 sm:p-4">
+        
+        <!-- TOP NAVIGATION BAR -->
+        <header class="bg-stone-900 border-b border-amber-900/30 py-3.5 px-4 flex flex-wrap justify-between items-center rounded-t-2xl text-stone-100 shadow-md">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="p-2 bg-amber-600 rounded-lg text-stone-900 flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold font-serif text-amber-400">חדר בריחה מקראי</h1>
+                    <p class="text-[10px] sm:text-xs text-stone-400">מסע אינטראקטיבי בסיפורי יוסף (בראשית ל"ז - נ')</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 space-x-reverse mt-2 sm:mt-0">
+                <button onclick="switchTab('play')" id="tab-play" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition-colors min-h-[36px]">🎮 משחק</button>
+                <button onclick="switchTab('creator')" id="tab-creator" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-750 transition-colors min-h-[36px]">🛠️ הגדרות מורה</button>
+                <button onclick="showInstructions()" class="p-2 bg-stone-800 rounded-lg text-stone-400 hover:text-amber-400" title="הוראות">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- APP SCREENS CONTAINER -->
+        <main class="flex-grow parchment-texture rounded-b-2xl shadow-xl overflow-hidden flex flex-col border-x border-b border-amber-900/20">
+            
+            <!-- ====== SECTION 1: PLAY MODE ====== -->
+            <section id="screen-play" class="p-3 sm:p-5 flex-grow flex flex-col justify-between">
+                
+                <!-- Setup Phase -->
+                <div id="setup-panel" class="max-w-xl mx-auto w-full py-4 space-y-5">
+                    <div class="text-center space-y-2">
+                        <span class="px-2.5 py-1 bg-amber-100 text-amber-850 border border-amber-300 rounded-full text-[10px] font-extrabold uppercase tracking-wider">התחלת המשחק</span>
+                        <h2 class="text-xl sm:text-2xl font-bold font-serif text-amber-950">התאמת חדר הבריחה שלך</h2>
+                        <p class="text-stone-600 text-xs sm:text-sm">ענה על שאלות הפתיחה הקצרות כדי לצאת לדרך:</p>
+                    </div>
+
+                    <!-- Wizard Card -->
+                    <div class="bg-white/80 backdrop-blur-sm p-4 sm:p-5 rounded-xl border border-amber-900/10 shadow-md space-y-5">
+                        
+                        <!-- Step 1: Age -->
+                        <div id="setup-step-1" class="space-y-3">
+                            <label class="block text-sm font-bold text-stone-800">1. באיזו שכבת גיל את/ה לומד/ת?</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setSetupData('age', 'י-יא')" class="setup-btn age-btn border-2 border-amber-600 ring-2 ring-amber-200 rounded-lg py-3 text-center transition-all bg-white" data-val="י-יא">
+                                    <span class="block font-bold text-sm sm:text-base">תיכון</span>
+                                    <span class="text-[9px] text-stone-500">י' - י"א</span>
+                                </button>
+                                <button type="button" onclick="setSetupData('age', 'ח-ט')" class="setup-btn age-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white" data-val="ח-ט">
+                                    <span class="block font-bold text-sm sm:text-base">חטיבה</span>
+                                    <span class="text-[9px] text-stone-500">ח' - ט'</span>
+                                </button>
+                                <button type="button" onclick="setSetupData('age', 'ה-ז')" class="setup-btn age-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white" data-val="ה-ז">
+                                    <span class="block font-bold text-sm sm:text-base">יסודי</span>
+                                    <span class="text-[9px] text-stone-500">ה' - ז'</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Difficulty -->
+                        <div id="setup-step-2" class="space-y-3 hidden">
+                            <label class="block text-sm font-bold text-stone-800">2. באיזו רמת קושי תרצה/י לשחק?</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setSetupData('difficulty', 'קל')" class="setup-btn diff-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white" data-val="קל">
+                                    <span class="block font-bold text-green-700 text-sm sm:text-base">קל 🌅</span>
+                                    <span class="text-[9px] text-stone-500">חידות פשוטות</span>
+                                </button>
+                                <button type="button" onclick="setSetupData('difficulty', 'בינוני')" class="setup-btn diff-btn border-2 border-amber-500 ring-2 ring-amber-200 rounded-lg py-3 text-center transition-all bg-white" data-val="בינוני">
+                                    <span class="block font-bold text-amber-700 text-sm sm:text-base">בינוני 🐫</span>
+                                    <span class="text-[9px] text-stone-500">רמה רגילה</span>
+                                </button>
+                                <button type="button" onclick="setSetupData('difficulty', 'מאתגר')" class="setup-btn diff-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white" data-val="מאתגר">
+                                    <span class="block font-bold text-red-700 text-sm sm:text-base">מאתגר 🦂</span>
+                                    <span class="text-[9px] text-stone-500">חשיבה עמוקה</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Steps Count -->
+                        <div id="setup-step-3" class="space-y-3 hidden">
+                            <label class="block text-sm font-bold text-stone-800">3. כמה שלבים תרצה/י בחדר הבריחה?</label>
+                            <div class="flex items-center space-x-3 space-x-reverse justify-center py-2">
+                                <span class="text-stone-500 text-xs">4 שלבים</span>
+                                <input type="range" id="input-steps" min="4" max="6" value="5" class="w-1/2 h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600">
+                                <span class="text-stone-500 text-xs">6 שלבים</span>
+                                <span id="steps-badge" class="px-2.5 py-1 bg-amber-200 text-amber-900 rounded-md font-bold text-xs">5 שלבים</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Riddle Types -->
+                        <div id="setup-step-4" class="space-y-3 hidden">
+                            <label class="block text-sm font-bold text-stone-800">4. איזה סוג חידות תרצה/י לשלב?</label>
+                            <div class="grid grid-cols-1 gap-2">
+                                <label class="flex items-center space-x-3 space-x-reverse p-3 border border-stone-200 bg-white rounded-lg cursor-pointer min-h-[44px]">
+                                    <input type="checkbox" checked value="characters" class="riddle-type-cb w-5 h-5 rounded text-amber-600 focus:ring-amber-500">
+                                    <span class="text-stone-700 text-xs sm:text-sm">דמויות וקשרים משפחתיים</span>
+                                </label>
+                                <label class="flex items-center space-x-3 space-x-reverse p-3 border border-stone-200 bg-white rounded-lg cursor-pointer min-h-[44px]">
+                                    <input type="checkbox" checked value="places" class="riddle-type-cb w-5 h-5 rounded text-amber-600 focus:ring-amber-500">
+                                    <span class="text-stone-700 text-xs sm:text-sm">מקומות ומסעות במרחב</span>
+                                </label>
+                                <label class="flex items-center space-x-3 space-x-reverse p-3 border border-stone-200 bg-white rounded-lg cursor-pointer min-h-[44px]">
+                                    <input type="checkbox" checked value="events" class="riddle-type-cb w-5 h-5 rounded text-amber-600 focus:ring-amber-500">
+                                    <span class="text-stone-700 text-xs sm:text-sm">אירועים וסדר כרונולוגי</span>
+                                </label>
+                                <label class="flex items-center space-x-3 space-x-reverse p-3 border border-stone-200 bg-white rounded-lg cursor-pointer min-h-[44px]">
+                                    <input type="checkbox" checked value="ideas" class="riddle-type-cb w-5 h-5 rounded text-amber-600 focus:ring-amber-500">
+                                    <span class="text-stone-700 text-xs sm:text-sm">ערכים ומילים מרכזיות</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Wizard Controls -->
+                        <div class="flex justify-between items-center pt-3 border-t border-stone-250">
+                            <button type="button" id="btn-setup-prev" onclick="prevSetupStep()" class="px-4 py-2.5 bg-stone-300 text-stone-750 rounded-lg font-bold text-xs min-h-[44px] disabled:opacity-40" disabled>חזור</button>
+                            <button type="button" id="btn-setup-next" onclick="nextSetupStep()" class="px-5 py-2.5 bg-amber-600 text-white rounded-lg font-extrabold text-xs min-h-[44px]">המשך ➔</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review and Confirm Screen -->
+                <div id="confirmation-panel" class="max-w-md mx-auto w-full py-4 space-y-5 hidden">
+                    <div class="text-center space-y-2">
+                        <span class="text-3xl">📜</span>
+                        <h2 class="text-xl font-bold font-serif text-stone-900">סיכום בחירות למשחק</h2>
+                    </div>
+                    
+                    <div class="bg-white border-2 border-dashed border-amber-900/30 p-4 rounded-xl space-y-3 shadow-sm text-xs sm:text-sm">
+                        <ul class="space-y-2.5 text-stone-700">
+                            <li class="flex justify-between border-b pb-1.5 border-stone-100">
+                                <span class="font-bold">📖 נושא:</span>
+                                <span class="text-amber-850 font-bold text-left">סיפורי יוסף (בראשית ל"ז - נ')</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-1.5 border-stone-100">
+                                <span class="font-bold">🏫 שכבת גיל:</span>
+                                <span id="summary-age" class="text-amber-850 font-bold">--</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-1.5 border-stone-100">
+                                <span class="font-bold">⚔️ רמת קושי:</span>
+                                <span id="summary-diff" class="text-amber-850 font-bold">--</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-1.5 border-stone-100">
+                                <span class="font-bold">🧗 שלבים:</span>
+                                <span id="summary-steps" class="text-amber-850 font-bold">--</span>
+                            </li>
+                            <li class="flex justify-between border-b pb-1.5 border-stone-100">
+                                <span class="font-bold">🧩 סוגי חידות:</span>
+                                <span id="summary-types" class="text-amber-850 font-bold text-left">--</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="text-center space-y-3.5">
+                        <p class="text-base font-bold text-amber-950">אפשר להתחיל?</p>
+                        <div class="flex flex-col gap-2.5 px-2">
+                            <button onclick="startGame()" class="w-full py-3 bg-emerald-600 text-white rounded-xl text-base font-extrabold shadow-md hover:bg-emerald-700 transition-all min-h-[48px]">כן, בואו נתחיל! 🚀</button>
+                            <button onclick="resetSetup()" class="w-full py-3 bg-stone-300 text-stone-750 rounded-xl font-bold text-xs min-h-[48px]">התחל מחדש 🔄</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Game Screen -->
+                <div id="game-panel" class="hidden flex-grow flex flex-col justify-between">
+                    
+                    <!-- Scoreboard -->
+                    <div class="flex items-center justify-between bg-stone-900/10 p-3 rounded-xl border border-amber-950/10 mb-4">
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span class="text-base sm:text-xl font-bold text-amber-850 font-serif" id="game-level-indicator">שלב 1/5</span>
+                            <span class="text-stone-700 text-xs font-semibold" id="game-level-title">חלומות יוסף</span>
+                        </div>
+                        <div class="flex items-center space-x-1 space-x-reverse bg-amber-100 px-2.5 py-1 rounded-full border border-amber-300">
+                            <span class="text-amber-600 text-xs">🌟</span>
+                            <span class="font-bold text-amber-900 text-xs" id="game-score">100 נקודות</span>
+                        </div>
+                    </div>
+
+                    <!-- Layout Matrix -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 flex-grow items-stretch">
+                        
+                        <!-- Narrative Sidebar -->
+                        <div class="lg:col-span-1 bg-amber-50/50 p-4 rounded-xl border border-amber-900/10 flex flex-col justify-between space-y-3">
+                            <div class="space-y-2">
+                                <h3 class="font-serif font-bold text-base sm:text-lg text-amber-950 border-b pb-1.5 border-amber-900/10">📜 סיפור המעשה</h3>
+                                <p id="stage-story-text" class="text-stone-700 leading-relaxed text-xs sm:text-sm">
+                                    ננעלת בארכיון! פתור את חידת חלומות יוסף כדי לצאת אל השלב הבא.
+                                </p>
+                            </div>
+                            
+                            <!-- Illustration/SVG -->
+                            <div class="p-2.5 bg-amber-950/5 border border-amber-900/10 rounded-lg flex flex-col justify-center items-center min-h-[120px]">
+                                <span class="text-stone-400 text-[9px] mb-1.5 font-bold tracking-wider uppercase">רמז חזותי</span>
+                                <div id="interactive-graphic-container" class="w-full flex justify-center items-center max-w-[160px]">
+                                    <!-- Dynamic SVG Injected Here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Riddle Board -->
+                        <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-xl border border-amber-900/15 shadow-md flex flex-col justify-between">
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] bg-amber-100 text-amber-850 font-extrabold px-2 py-0.5 rounded">משימה</span>
+                                    <span class="text-[10px] text-stone-500 font-bold" id="riddle-type-label">סוג חידה</span>
+                                </div>
+                                <h4 class="text-sm sm:text-lg font-bold text-stone-900 leading-snug" id="riddle-question">השאלה הטקסטואלית תופיע כאן...</h4>
+                                
+                                <!-- Dynamic Touch-friendly Workspace -->
+                                <div id="interactive-workspace" class="py-2">
+                                    <!-- Options/Sorting List are injected here -->
+                                </div>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="border-t border-stone-100 pt-3 space-y-3">
+                                <div id="feedback-alert" class="hidden p-3 rounded-lg text-xs font-bold text-center leading-relaxed"></div>
+
+                                <div class="flex flex-col sm:flex-row gap-2.5 justify-between items-stretch">
+                                    <div class="flex gap-2">
+                                        <button onclick="useHint()" id="btn-hint" class="flex-grow sm:flex-grow-0 px-4 py-3 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold min-h-[44px]">
+                                            💡 בקש רמז (<span id="hint-count">0</span>/2)
+                                        </button>
+                                        <button onclick="revealAnswer()" id="btn-reveal" class="hidden flex-grow sm:flex-grow-0 px-4 py-3 bg-red-100 text-red-800 rounded-lg text-xs font-bold min-h-[44px]">
+                                             דילוג / פתרון
+                                        </button>
+                                    </div>
+                                    <button onclick="checkAnswer()" id="btn-submit" class="px-6 py-3 bg-amber-600 text-stone-900 font-extrabold text-sm rounded-lg hover:bg-amber-700 shadow-sm transition-all min-h-[44px]">
+                                        בדיקת תשובה ✔️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Safety Intervention -->
+                    <div id="safety-modal" class="fixed inset-0 bg-stone-900/85 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+                        <div class="bg-white p-5 rounded-2xl max-w-sm w-full border-2 border-red-500 shadow-2xl text-center space-y-3">
+                            <span class="text-4xl">⚠️</span>
+                            <h3 class="text-lg font-bold text-stone-900" id="safety-title">הודעה</h3>
+                            <p class="text-stone-700 text-xs leading-relaxed" id="safety-text">...</p>
+                            <button onclick="closeSafetyModal()" id="safety-action-btn" class="w-full py-2.5 bg-stone-850 text-white rounded-lg hover:bg-stone-700 transition-colors min-h-[44px]">הבנתי, המשך</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Reflection Screen -->
+                <div id="reflection-panel" class="max-w-lg mx-auto w-full py-4 space-y-5 hidden">
+                    <div class="text-center space-y-2">
+                        <span class="text-4xl">🏆</span>
+                        <h2 class="text-2xl font-bold font-serif text-emerald-800">הצלחת לצאת מחדר הבריחה!</h2>
+                        <p class="text-stone-600 text-xs">עברת בהצלחה רבה את כל אתגרי סיפורי יוסף!</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-emerald-500/20 shadow-md space-y-5">
+                        <h3 class="font-serif font-bold text-sm text-amber-950 border-b pb-1.5">📝 רפלקציה וסיכום לתלמיד:</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-stone-800 mb-1.5">1. איזו חידה עזרה לך לחזור הכי טוב על החומר שלמדת?</label>
+                                <textarea id="reflect-q1" rows="2.5" class="w-full p-2.5 border border-stone-300 rounded-lg text-xs" placeholder="הקלד תשובה קצרה..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-bold text-stone-800 mb-1.5">2. מה למדת או הבנת טוב יותר על יוסף ואחיו בעקבות המשחק?</label>
+                                <textarea id="reflect-q2" rows="2.5" class="w-full p-2.5 border border-stone-300 rounded-lg text-xs" placeholder="הקלד תשובה קצרה..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2.5 pt-3 border-t">
+                            <button onclick="downloadReport()" class="w-full py-3 bg-emerald-600 text-white rounded-lg text-xs font-bold min-h-[44px]">
+                                📥 הורד סיכום ביצועים למורה
+                            </button>
+                            <button onclick="resetSetup()" class="w-full py-3 bg-stone-200 text-stone-700 rounded-lg text-xs font-bold min-h-[44px]">
+                                שחק שוב 🔄
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ====== SECTION 2: CREATOR & TEACHER MODES ====== -->
+            <section id="screen-creator" class="p-3 sm:p-5 flex-grow flex flex-col justify-between hidden">
+                <div class="max-w-3xl mx-auto w-full space-y-5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-3 border-amber-900/10 gap-2">
+                        <div>
+                            <h2 class="text-lg font-bold font-serif text-stone-900">🛠️ מרכז בקרה ועריכת תוכן</h2>
+                            <p class="text-stone-500 text-xs">באפשרותך לשנות את השאלות והרמזים כאן!</p>
+                        </div>
+                        <button onclick="exportGameConfiguration()" class="w-full sm:w-auto px-4 py-2.5 bg-amber-600 text-stone-900 rounded-lg text-xs font-bold min-h-[44px]">
+                            💾 שמור וייצא קוד
+                        </button>
+                    </div>
+
+                    <!-- Editable stages -->
+                    <div class="space-y-4" id="creator-levels-list">
+                        <!-- Dynamic Editable Cards -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- INSTRUCTIONS MODAL -->
+    <div id="instructions-modal" class="fixed inset-0 bg-stone-900/85 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-amber-50 p-5 rounded-2xl max-w-sm w-full border border-amber-900/20 shadow-2xl space-y-4 text-right">
+            <div class="flex justify-between items-center border-b pb-2 border-amber-900/15">
+                <h3 class="text-base font-bold text-amber-950 font-serif">🎮 חוקי חדר הבריחה</h3>
+                <button onclick="closeInstructions()" class="text-stone-500 hover:text-stone-800 font-bold p-1">✕</button>
+            </div>
+            
+            <div class="space-y-3 text-stone-700 text-xs leading-relaxed">
+                <p>עליך לפתור את החידות והאתגרים השונים העוסקים בפרקי יוסף (בראשית ל"ז - נ') כדי לצאת מהארכיון הנעול.</p>
+                <p class="font-bold text-amber-900">הנחיות:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    <li>טעות בשאלה תאפשר קבלת רמז ראשון.</li>
+                    <li>טעות נוספת תיתן רמז שני ומפורט.</li>
+                    <li>במידה ועדיין תתקשה, ייפתח כפתור "פתרון מלא" שיאפשר לך להמשיך הלאה.</li>
+                </ul>
+            </div>
+            
+            <div class="text-center pt-2">
+                <button onclick="closeInstructions()" class="w-full py-2.5 bg-amber-700 text-white rounded-lg font-bold text-xs min-h-[44px]">בואו נתחיל!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA & CODE LOGIC -->
+    <script>
+        let defaultStages = [
+            {
+                id: 1,
+                title: "הכתונת והבור (בראשית ל\"ז)",
+                story: "הקנאה מתלקחת בין האחים. יוסף נשלח על ידי יעקב מעמק חברון ומגיע לדותן. עליך לסדר את שלבי המזימה נגד יוסף לפי הסדר הכרונולוגי כדי להתחיל לפתוח את מנעולי הארכיון!",
+                type: "sorting",
+                question: "סדר את אירועי פרק ל\"ז לפי הסדר הנכון (העזר בכפתורים לשינוי המיקום):",
+                riddleTypeLabel: "סדר אירועים וכרונולוגיה",
+                items: [
+                    { id: "s1", text: "יוסף מספר את חלומותיו לאחיו ולאביו" },
+                    { id: "s2", text: "יוסף תועה בשדה ומחפש את אחיו בדותן" },
+                    { id: "s3", text: "האחים משליכים את יוסף אל הבור הריק" },
+                    { id: "s4", text: "מכירת יוסף לשיירת ישמעאלים ומדיינים" },
+                    { id: "s5", text: "יעקב מזהה את כתונת הפסים המגואלת בדם ומתאבל" }
+                ],
+                correctOrder: ["s1", "s2", "s3", "s4", "s5"],
+                hint1: "יוסף מתחיל את מסעו בבית אביו עם החלומות המכעיסים את האחים.",
+                hint2: "אחרי שהוא נזרק לבור הריק ממים, מגיעה שיירת סוחרים בדרך למצרים, ורק בסוף אביו מקבל את הכתונת.",
+                explanation: "הסדר הנכון מופיע בבראשית ל\"ז: תחילה חלום האלומות וגרמי השמים, לאחר מכן השליחות לדותן, השלכתו לבור, מכירתו, והבאת הכתונת הטבולה בדם ליעקב.",
+                points: 20
+            },
+            {
+                id: 2,
+                title: "פתרון חלומות השרים (בראשית מ')",
+                story: "יוסף נמצא בבית הסוהר במצרים. אליו מצטרפים שר המשקים ושר האופים של פרעה, ושניהם חולמים חלומות מורכבים באותו הלילה.",
+                type: "stars",
+                question: "מה היה פתרונו של יוסף לחלום שר המשקים (עם גפן בעלת שלוש סורגים) לעומת שר האופים (עם שלושה סלי חורי על ראשו והעוף אוכל מהם)?",
+                riddleTypeLabel: "פענוח ורעיונות מרכזיים",
+                options: [
+                    { value: "1", text: "שניהם יוחזרו לתפקידם המקורי תוך שלושה ימים" },
+                    { value: "2", text: "שר המשקים יוחזר לתפקידו ושר האופים ייתלה וייענש" },
+                    { value: "3", text: "שניהם יישארו בבית הסוהר עד יום מותם" },
+                    { value: "4", text: "שר האופים יקודם ושר המשקים יפוטר" }
+                ],
+                correctAnswer: "2",
+                hint1: "גפן משגשגת ויין הנלחץ לכוס פרעה מייצגים שירות משמח, בעוד שציפורים האוכלות מן הסל שעל הראש מייצגות אסון וחורבן.",
+                hint2: "יוסף אמר לשר המשקים 'בעוד שלושת ימים ישא פרעה את ראשך והשיבך על כנך', ואילו לשר האופים ניבא תלייה.",
+                explanation: "שר המשקים הוחזר למשרתו, בעוד שר האופים נתלה כפי שניבא יוסף לפי סמלי החלומות.",
+                points: 20
+            },
+            {
+                id: 3,
+                title: "חלומות פרעה (בראשית מ\"א)",
+                story: "שנתיים חולפות. פרעה חולם על שפת היאור: שבע פרות יפות מראה ובריאות בשר עולות מן היאור, ואחריהן שבע פרות רעות מראה ודקות בשר שבולעות את הראשונות. עליך להתאים את הסמלים לפתרונם המקראי הנכון.",
+                type: "matching",
+                question: "אילו שלושה מרכיבים היוו את פתרון החלום המלא ואת עצתו של יוסף לפרעה שגרמו למינויו למשנה למלך?",
+                riddleTypeLabel: "דמויות ומקומות",
+                options: [
+                    { id: "t1", text: "שבע שנות שבע גדול ושבע שנות רעב כבד בארץ" },
+                    { id: "t2", text: "מינוי איש נבון וחכם שיאגור מזון בערים במהלך שנות השבע" },
+                    { id: "t3", text: "בניית ממגורות ענק ואגירת תבואה תחת יד פרעה" },
+                    { id: "t4", text: "יציאה למלחמה נגד כנען כדי להשיג עוד שטחי חקלאות" },
+                    { id: "t5", text: "המלצת יוסף שפרעה יתפטר ויעביר לו את המלוכה מיידית" }
+                ],
+                correctIds: ["t1", "t2", "t3"],
+                hint1: "יוסף הסביר שהחלום כפול כי הדבר נכון מעם האלוהים, ושיש לנקוט בצעדים כלכליים של אגירה.",
+                hint2: "העצה של יוסף כללה מינוי פקידים שיקבלו חומש מתבואת הארץ במהלך שנות השבע הטובות.",
+                explanation: "יוסף פענח כי שבע הפרות והשיבולים מייצגות 7 שנות שבע ואחריהן 7 שנות רעב. הוא הציע לאגור מזון בערים באופן מתוכנן, מה שהביא למינויו למשנה למלך מצרים.",
+                points: 20
+            },
+            {
+                id: 4,
+                title: "נאום יהודה והערבות (בראשית מ\"ד)",
+                story: "הרעב כבד. האחים יורדים למצרים. יוסף מעמיד אותם במבחנים קשים ומטמין את גביע הכסף באמתחת בנימין. הגביע מתגלה והאחים מוחזרים לארמון.",
+                type: "quotes",
+                question: "מי אמר את המילים הבאות המביעות את שיא האחריות והערבות המשפחתית: 'כִּי עַבְדְּךָ עָרַב אֶת הַנַּעַר מֵעִם אָבִי... וְעַתָּה יֵשֶׁב נָא עַבְדְּךָ תַּחַת הַנַּעַר עֶבֶד לַאדֹנִי, וְהַנַּעַר יַעַל עִם אֶחָיו'?",
+                riddleTypeLabel: "ציטוטים ודמויות",
+                options: [
+                    { value: "1", text: "ראובן המנסה להציל את בנימין בפעם השנייה" },
+                    { value: "2", text: "יהודה הפונה אל יוסף בנאום דרמטי ומציע את עצמו כעבד במקום בנימין" },
+                    { value: "3", text: "שמעון שנשאר כבן ערובה במצרים במאסר" },
+                    { value: "4", text: "יעקב האב שנפרד מבניו בכנען" }
+                ],
+                correctAnswer: "2",
+                hint1: "הדובר הוא האח שהבטיח לאביו ערבות אישית מוחלטת: 'אנכי אערבנו מידי תבקשנו'." ,
+                hint2: "בפתיחת פרק מ\"ד (פסוק י\"ח) נאמר 'ויגש אליו...' - מי ניגש אל יוסף ודיבר?",
+                explanation: "יהודה נושא את אחד הנאומים המרגשים ביותר במקרא. הוא מציע את עצמו כעבד במקום בנימין, ובכך מוכיח כי האחים השתנו ולא יפקרו שוב את בני רחל.",
+                points: 20
+            },
+            {
+                id: 5,
+                title: "חבל ארץ המפלט (בראשית מ\"ה-נ')",
+                story: "יוסף אינו יכול להתאפק עוד. הוא מתוודע אל אחיו בבכי גדול: 'אֲנִי יוֹסֵף הַעוֹד אָבִי חָי?'. הוא מזמין את כל משפחת יעקב לרדת למצרים כדי לשרוד את שנות הרעב שנותרו, ומיישב אותם בחבל ארץ פורה ומבודד.",
+                type: "text",
+                question: "מהו שמו של חבל הארץ הפורה והעשיר במקנה במצרים שבו התיישבו יעקב ומשפחתו? (שתי מילים, לדוגמה: ארץ ____)",
+                riddleTypeLabel: "מקומות ורעיונות מרכזיים",
+                correctAnswer: "ארץ גשן",
+                hint1: "המילה הראשונה היא 'ארץ' והמילה השנייה מתחילה באות ג' ומסתיימת באות ן'.",
+                hint2: "יוסף אומר לאחיו בפרק מ\"ה: 'וְיָשַׁבְתָּ בְאֶרֶץ-____ וְהָיִיתָ קָרוֹב אֵלַי אַתָּה וּבָנֶיךָ...'.",
+                explanation: "יעקב ובניו התיישבו ב'ארץ גשן' הממוקמת בצפון-מזרח הדלתא של מצרים, מקום מצוין למקנה רב ומבודד מהאוכלוסייה המצרית המקומית.",
+                points: 20
+            }
+        ];
+
+        let state = {
+            stages: JSON.parse(JSON.stringify(defaultStages)),
+            currentTab: 'play',
+            setup: {
+                age: 'י-יא',
+                difficulty: 'בינוני',
+                stepsCount: 5,
+                types: ['characters', 'places', 'events', 'ideas']
+            },
+            setupStep: 1,
+            gameState: {
+                active: false,
+                currentLevelIndex: 0,
+                score: 100,
+                hintsUsedThisLevel: 0,
+                wrongAttempts: 0,
+                userAnswers: [] 
+            }
+        };
+
+        // Tab Manager
+        function switchTab(tabId) {
+            AudioSynth.playClick();
+            state.currentTab = tabId;
+            
+            const playTab = document.getElementById('tab-play');
+            const creatorTab = document.getElementById('tab-creator');
+            const playScreen = document.getElementById('screen-play');
+            const creatorScreen = document.getElementById('screen-creator');
+
+            if (tabId === 'play') {
+                playTab.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition-colors min-h-[36px]";
+                creatorTab.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-750 transition-colors min-h-[36px]";
+                playScreen.classList.remove('hidden');
+                creatorScreen.classList.add('hidden');
+            } else {
+                creatorTab.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-stone-950 transition-colors min-h-[36px]";
+                playTab.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 text-stone-300 hover:bg-stone-750 transition-colors min-h-[36px]";
+                creatorScreen.classList.remove('hidden');
+                playScreen.classList.add('hidden');
+                buildCreatorView(); 
+            }
+        }
+
+        // Setup Wizard
+        function setSetupData(key, value) {
+            AudioSynth.playClick();
+            state.setup[key] = value;
+            
+            if (key === 'age') {
+                document.querySelectorAll('.age-btn').forEach(btn => {
+                    btn.className = "setup-btn age-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white";
+                });
+                const selected = document.querySelector(`.age-btn[data-val="${value}"]`);
+                if (selected) selected.className = "setup-btn age-btn border-2 border-amber-500 ring-2 ring-amber-200 rounded-lg py-3 text-center transition-all bg-white";
+            } else if (key === 'difficulty') {
+                document.querySelectorAll('.diff-btn').forEach(btn => {
+                    btn.className = "setup-btn diff-btn border-2 border-stone-300 rounded-lg py-3 text-center transition-all bg-white";
+                });
+                const selected = document.querySelector(`.diff-btn[data-val="${value}"]`);
+                if (selected) selected.className = "setup-btn diff-btn border-2 border-amber-500 ring-2 ring-amber-200 rounded-lg py-3 text-center transition-all bg-white";
+            }
+        }
+
+        function nextSetupStep() {
+            AudioSynth.playClick();
+            document.getElementById(`setup-step-${state.setupStep}`).classList.add('hidden');
+            state.setupStep++;
+            
+            if (state.setupStep <= 4) {
+                document.getElementById(`setup-step-${state.setupStep}`).classList.remove('hidden');
+                document.getElementById('btn-setup-prev').disabled = false;
+            } else {
+                showConfirmation();
+            }
+        }
+
+        function prevSetupStep() {
+            if (state.setupStep > 1) {
+                AudioSynth.playClick();
+                document.getElementById(`setup-step-${state.setupStep}`).classList.add('hidden');
+                state.setupStep--;
+                document.getElementById(`setup-step-${state.setupStep}`).classList.remove('hidden');
+                
+                if (state.setupStep === 1) {
+                    document.getElementById('btn-setup-prev').disabled = true;
+                }
+            }
+        }
+
+        function showConfirmation() {
+            document.getElementById('setup-panel').classList.add('hidden');
+            document.getElementById('confirmation-panel').classList.remove('hidden');
+            
+            const selectedTypes = [];
+            document.querySelectorAll('.riddle-type-cb:checked').forEach(cb => {
+                selectedTypes.push(cb.parentNode.textContent.trim());
+            });
+            state.setup.types = selectedTypes;
+
+            document.getElementById('summary-age').innerText = state.setup.age === 'י-יא' ? "שכבות י'-י\"א" : state.setup.age === 'ח-ט' ? "שכבות ח'-ט'" : "שכבות ה'-ז'";
+            document.getElementById('summary-diff').innerText = state.setup.difficulty;
+            document.getElementById('summary-steps').innerText = state.setup.stepsCount + " שלבים";
+            document.getElementById('summary-types').innerText = selectedTypes.join(', ');
+        }
+
+        function resetSetup() {
+            AudioSynth.playClick();
+            state.setupStep = 1;
+            state.gameState.active = false;
+            state.gameState.currentLevelIndex = 0;
+            state.gameState.score = 100;
+            state.gameState.userAnswers = [];
+            
+            document.getElementById('confirmation-panel').classList.add('hidden');
+            document.getElementById('game-panel').classList.add('hidden');
+            document.getElementById('reflection-panel').classList.add('hidden');
+            document.getElementById('setup-panel').classList.remove('hidden');
+            
+            for(let i=1; i<=4; i++) {
+                const el = document.getElementById(`setup-step-${i}`);
+                if (el) {
+                    if (i === 1) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            }
+            document.getElementById('btn-setup-prev').disabled = true;
+        }
+
+        function startGame() {
+            AudioSynth.playSuccess();
+            document.getElementById('confirmation-panel').classList.add('hidden');
+            document.getElementById('game-panel').classList.remove('hidden');
+            state.gameState.active = true;
+            state.gameState.currentLevelIndex = 0;
+            state.gameState.score = 100;
+            
+            loadLevel(0);
+        }
+
+        function loadLevel(index) {
+            const currentLevel = state.stages[index];
+            if (!currentLevel) {
+                finishGame();
+                return;
+            }
+
+            state.gameState.currentLevelIndex = index;
+            state.gameState.hintsUsedThisLevel = 0;
+            state.gameState.wrongAttempts = 0;
+
+            document.getElementById('game-level-indicator').innerText = `שלב ${index + 1}/${Math.min(state.setup.stepsCount, state.stages.length)}`;
+            document.getElementById('game-level-title').innerText = currentLevel.title;
+            document.getElementById('game-score').innerText = `${state.gameState.score} נקודות`;
+            document.getElementById('riddle-type-label').innerText = `סוג: ${currentLevel.riddleTypeLabel}`;
+            
+            document.getElementById('stage-story-text').innerText = currentLevel.story;
+            document.getElementById('riddle-question').innerText = currentLevel.question;
+
+            document.getElementById('hint-count').innerText = "0";
+            document.getElementById('btn-reveal').classList.add('hidden');
+            hideFeedback();
+
+            renderLevelGraphic(currentLevel.id);
+            renderWorkspace(currentLevel);
+        }
+
+        // Tap-to-Sort Workspace
+        function renderWorkspace(level) {
+            const container = document.getElementById('interactive-workspace');
+            container.innerHTML = ""; 
+            
+            if (level.type === 'sorting') {
+                const list = document.createElement('div');
+                list.className = "space-y-2 w-full";
+                
+                // Shuffle if newly loaded
+                if (state.gameState.wrongAttempts === 0) {
+                    level.items.sort(() => Math.random() - 0.5);
+                }
+
+                level.items.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = "flex items-center justify-between bg-amber-50 hover:bg-amber-100/50 p-3 rounded-xl border border-amber-900/10 min-h-[50px] w-full transition-all";
+                    row.setAttribute('data-id', item.id);
+                    
+                    row.innerHTML = `
+                        <div class="flex items-center space-x-2 space-x-reverse flex-grow min-w-0">
+                            <span class="w-7 h-7 bg-amber-600 text-stone-900 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 index-label">${idx + 1}</span>
+                            <p class="text-xs sm:text-sm font-semibold text-stone-800 pr-2 truncate">${item.text}</p>
+                        </div>
+                        <div class="flex space-x-1 space-x-reverse flex-shrink-0">
+                            <button onclick="moveItemUp(event, this)" class="w-10 h-10 bg-white border border-stone-200 text-amber-900 active:bg-amber-100 rounded-lg flex items-center justify-center text-sm font-bold shadow-xs">▲</button>
+                            <button onclick="moveItemDown(event, this)" class="w-10 h-10 bg-white border border-stone-200 text-amber-900 active:bg-amber-100 rounded-lg flex items-center justify-center text-sm font-bold shadow-xs">▼</button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+                container.appendChild(list);
+
+            } else if (level.type === 'stars' || level.type === 'quotes') {
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 gap-2.5 w-full";
+                
+                level.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = "button";
+                    btn.className = "option-choice-btn text-right p-3.5 border-2 border-stone-200 hover:border-amber-500 rounded-xl bg-stone-50/40 hover:bg-white transition-all text-xs sm:text-sm font-bold flex items-center space-x-3 space-x-reverse min-h-[50px] w-full";
+                    btn.onclick = () => selectOption(btn, opt.value);
+                    btn.innerHTML = `
+                        <span class="w-5 h-5 rounded-full border-2 border-stone-300 flex-shrink-0 flex items-center justify-center check-dot"></span>
+                        <span class="text-stone-800">${opt.text}</span>
+                    `;
+                    grid.appendChild(btn);
+                });
+                container.appendChild(grid);
+
+            } else if (level.type === 'matching') {
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 gap-2 w-full";
+                
+                level.options.forEach(opt => {
+                    const label = document.createElement('label');
+                    label.className = "flex items-center space-x-3 space-x-reverse p-3.5 border border-stone-200 bg-stone-50/30 rounded-xl cursor-pointer transition-all hover:bg-white min-h-[48px]";
+                    label.innerHTML = `
+                        <input type="checkbox" value="${opt.id}" class="matching-cb w-5 h-5 rounded text-amber-600 focus:ring-amber-500 flex-shrink-0">
+                        <span class="text-stone-850 text-xs sm:text-sm font-bold leading-snug">${opt.text}</span>
+                    `;
+                    grid.appendChild(label);
+                });
+                container.appendChild(grid);
+
+            } else if (level.type === 'text') {
+                const formGroup = document.createElement('div');
+                formGroup.className = "space-y-2 w-full max-w-sm mx-auto";
+                
+                const input = document.createElement('input');
+                input.type = "text";
+                input.id = "free-text-answer";
+                input.className = "w-full p-3.5 border-2 border-stone-300 rounded-xl focus:ring-amber-500 focus:border-amber-500 text-base shadow-inner text-center font-bold min-h-[48px]"
+                input.placeholder = "הקלד את שתי המילים החסרות...";
+                input.onkeyup = function(e) { if(e.key === 'Enter') checkAnswer(); };
+                
+                formGroup.appendChild(input);
+                container.appendChild(formGroup);
+            }
+        }
+
+        function renderLevelGraphic(stageId) {
+            const container = document.getElementById('interactive-graphic-container');
+            let svgContent = "";
+
+            if (stageId === 1) {
+                svgContent = `
+                <svg viewBox="0 0 200 120" class="w-full max-h-[120px]">
+                    <rect width="200" height="120" rx="10" fill="#FCF6E8" stroke="#E2D4B7" stroke-width="2"/>
+                    <path d="M 80,10 L 120,10 L 130,100 L 70,100 Z" fill="#EF4444" />
+                    <path d="M 85,10 L 95,10 L 95,100 L 80,100 Z" fill="#3B82F6" />
+                    <path d="M 95,10 L 105,10 L 110,100 L 95,100 Z" fill="#10B981" />
+                    <ellipse cx="100" cy="110" rx="55" ry="10" fill="#44403C" />
+                </svg>`;
+            } else if (stageId === 2) {
+                svgContent = `
+                <svg viewBox="0 0 200 120" class="w-full max-h-[120px]">
+                    <rect width="200" height="120" rx="10" fill="#1C1917" />
+                    <circle cx="60" cy="40" r="15" fill="#7C3AED" opacity="0.4"/>
+                    <path d="M 50,85 L 70,85 L 65,55 L 55,55 Z" fill="#FBBF24" />
+                    <rect x="115" y="60" width="30" height="25" rx="5" fill="#D97706" />
+                </svg>`;
+            } else if (stageId === 3) {
+                svgContent = `
+                <svg viewBox="0 0 200 120" class="w-full max-h-[120px]">
+                    <rect width="200" height="120" rx="10" fill="#FCF6E8" stroke="#E2D4B7" stroke-width="2"/>
+                    <polygon points="40,90 80,40 120,90" fill="#F59E0B" opacity="0.3"/>
+                    <line x1="100" y1="90" x2="100" y2="20" stroke="#10B981" stroke-width="3"/>
+                </svg>`;
+            } else if (stageId === 4) {
+                svgContent = `
+                <svg viewBox="0 0 200 120" class="w-full max-h-[120px]">
+                    <rect width="200" height="120" rx="10" fill="#FCF6E8" stroke="#E2D4B7" stroke-width="2"/>
+                    <path d="M 60,105 L 140,105 L 120,40 L 80,40 Z" fill="#D6D3D1" stroke="#78716C" stroke-width="2" />
+                    <path d="M 90,38 L 110,38 L 115,15 L 85,15 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2" />
+                </svg>`;
+            } else if (stageId === 5) {
+                svgContent = `
+                <svg viewBox="0 0 200 120" class="w-full max-h-[120px]">
+                    <rect width="200" height="120" rx="10" fill="#0F172A" />
+                    <circle cx="100" cy="30" r="18" fill="#FBBF24" opacity="0.2"/>
+                    <rect x="50" y="80" width="70" height="25" fill="#94A3B8" rx="3" />
+                </svg>`;
+            }
+
+            container.innerHTML = svgContent;
+        }
+
+        // Tap Sort Functions (iOS safe and lag-free)
+        function moveItemUp(event, btn) {
+            event.stopPropagation();
+            AudioSynth.playClick();
+            const row = btn.closest('[data-id]');
+            const prev = row.previousElementSibling;
+            if (prev) {
+                row.parentNode.insertBefore(row, prev);
+                reindexSortingLabels();
+            }
+        }
+
+        function moveItemDown(event, btn) {
+            event.stopPropagation();
+            AudioSynth.playClick();
+            const row = btn.closest('[data-id]');
+            const next = row.nextElementSibling;
+            if (next) {
+                row.parentNode.insertBefore(next, row);
+                reindexSortingLabels();
+            }
+        }
+
+        function reindexSortingLabels() {
+            const workspace = document.getElementById('interactive-workspace');
+            const indexLabels = workspace.querySelectorAll('.index-label');
+            const itemsInNewOrder = [];
+            
+            workspace.querySelectorAll('[data-id]').forEach((row, idx) => {
+                row.querySelector('.index-label').innerText = idx + 1;
+                // Update internal array matching new state
+                const itemId = row.getAttribute('data-id');
+                const matchedItem = state.stages[state.gameState.currentLevelIndex].items.find(i => i.id === itemId);
+                itemsInNewOrder.push(matchedItem);
+            });
+            state.stages[state.gameState.currentLevelIndex].items = itemsInNewOrder;
+        }
+
+        let selectedAnswerValue = null;
+        function selectOption(btn, val) {
+            AudioSynth.playClick();
+            document.querySelectorAll('.option-choice-btn').forEach(b => {
+                b.className = "option-choice-btn text-right p-4 border-2 border-stone-200 hover:border-amber-500 rounded-xl bg-stone-50/40 hover:bg-white transition-all text-xs sm:text-sm font-bold flex items-center space-x-3 space-x-reverse min-h-[50px] w-full";
+                b.querySelector('.check-dot').className = "w-5 h-5 rounded-full border-2 border-stone-300 flex-shrink-0 flex items-center justify-center check-dot";
+                b.querySelector('.check-dot').innerHTML = "";
+            });
+
+            btn.className = "option-choice-btn text-right p-4 border-2 border-amber-600 rounded-xl bg-amber-50/50 hover:bg-white transition-all text-xs sm:text-sm font-bold flex items-center space-x-3 space-x-reverse ring-2 ring-amber-200 min-h-[50px] w-full";
+            btn.querySelector('.check-dot').className = "w-5 h-5 rounded-full border-2 border-amber-600 bg-amber-600 flex-shrink-0 flex items-center justify-center check-dot";
+            btn.querySelector('.check-dot').innerHTML = `<span class="text-white text-[10px]">✓</span>`;
+            
+            selectedAnswerValue = val;
+        }
+
+        function useHint() {
+            AudioSynth.playClick();
+            const currentLevel = state.stages[state.gameState.currentLevelIndex];
+            
+            if (state.gameState.hintsUsedThisLevel === 0) {
+                state.gameState.hintsUsedThisLevel = 1;
+                state.gameState.score = Math.max(10, state.gameState.score - 5);
+                document.getElementById('hint-count').innerText = "1";
+                showFeedback(currentLevel.hint1, 'info');
+            } else if (state.gameState.hintsUsedThisLevel === 1) {
+                state.gameState.hintsUsedThisLevel = 2;
+                state.gameState.score = Math.max(10, state.gameState.score - 5);
+                document.getElementById('hint-count').innerText = "2";
+                document.getElementById('btn-reveal').classList.remove('hidden'); 
+                showFeedback(currentLevel.hint2, 'info');
+            } else {
+                showFeedback("אין רמזים נוספים לשלב זה! השתמש בכפתור הדילוג.", 'info');
+            }
+            document.getElementById('game-score').innerText = `${state.gameState.score} נקודות`;
+        }
+
+        function revealAnswer() {
+            AudioSynth.playClick();
+            const currentLevel = state.stages[state.gameState.currentLevelIndex];
+            state.gameState.score = Math.max(10, state.gameState.score - 10);
+            document.getElementById('game-score').innerText = `${state.gameState.score} נקודות`;
+            
+            showFeedback(`ההסבר והפתרון: ${currentLevel.explanation}`, 'success');
+            setTimeout(() => { advanceLevel(); }, 5000);
+        }
+
+        function checkAnswer() {
+            const currentLevel = state.stages[state.gameState.currentLevelIndex];
+            let isCorrect = false;
+
+            if (currentLevel.type === 'sorting') {
+                const currentOrder = Array.from(document.getElementById('interactive-workspace').querySelectorAll('[data-id]')).map(el => el.getAttribute('data-id'));
+                isCorrect = JSON.stringify(currentOrder) === JSON.stringify(currentLevel.correctOrder);
+            
+            } else if (currentLevel.type === 'stars' || currentLevel.type === 'quotes') {
+                isCorrect = selectedAnswerValue === currentLevel.correctAnswer;
+            
+            } else if (currentLevel.type === 'matching') {
+                const checkedIds = Array.from(document.querySelectorAll('.matching-cb:checked')).map(el => el.value);
+                isCorrect = checkedIds.length === currentLevel.correctIds.length && checkedIds.every(id => currentLevel.correctIds.includes(id));
+            
+            } else if (currentLevel.type === 'text') {
+                const textInput = document.getElementById('free-text-answer').value.trim();
+                const sanitize = (str) => str.replace(/["'״׳,.?-]/g, "").replace(/\s+/g, " ").toLowerCase();
+                isCorrect = sanitize(textInput) === sanitize(currentLevel.correctAnswer);
+            }
+
+            if (isCorrect) {
+                AudioSynth.playSuccess();
+                showFeedback(`🏆 פתרת נכון! ${currentLevel.explanation}`, 'success');
+                
+                state.gameState.userAnswers.push({
+                    title: currentLevel.title,
+                    status: 'הושלם בהצלחה',
+                    attempts: state.gameState.wrongAttempts + 1
+                });
+
+                selectedAnswerValue = null;
+                setTimeout(() => { advanceLevel(); }, 3000);
+
+            } else {
+                AudioSynth.playWrong();
+                state.gameState.wrongAttempts++;
+                state.gameState.score = Math.max(10, state.gameState.score - 5);
+                document.getElementById('game-score').innerText = `${state.gameState.score} נקודות`;
+                
+                const workspace = document.getElementById('interactive-workspace');
+                workspace.classList.add('animate-shake');
+                setTimeout(() => { workspace.classList.remove('animate-shake'); }, 500);
+
+                if (state.gameState.wrongAttempts === 1) {
+                    showFeedback(`לא מדויק. רמז: "${currentLevel.hint1}"`, 'error');
+                    state.gameState.hintsUsedThisLevel = 1;
+                    document.getElementById('hint-count').innerText = "1";
+                } else if (state.gameState.wrongAttempts === 2) {
+                    showFeedback(`עדיין לא מדויק. רמז נוסף: "${currentLevel.hint2}"`, 'error');
+                    state.gameState.hintsUsedThisLevel = 2;
+                    document.getElementById('hint-count').innerText = "2";
+                    document.getElementById('btn-reveal').classList.remove('hidden'); 
+                } else {
+                    showFeedback(`פתרון לא מדויק. תוכל ללחוץ על 'דילוג / פתרון' למעבר לשלב הבא.`, 'error');
+                }
+            }
+        }
+
+        function advanceLevel() {
+            const nextIndex = state.gameState.currentLevelIndex + 1;
+            const targetTotal = Math.min(state.setup.stepsCount, state.stages.length);
+            
+            if (nextIndex < targetTotal) {
+                loadLevel(nextIndex);
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            AudioSynth.playSuccess();
+            document.getElementById('game-panel').classList.add('hidden');
+            document.getElementById('reflection-panel').classList.remove('hidden');
+        }
+
+        function showFeedback(msg, type = 'success') {
+            const alertBox = document.getElementById('feedback-alert');
+            alertBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-red-50', 'text-red-800', 'border-red-300', 'bg-amber-50', 'text-amber-800', 'border-amber-300');
+            
+            let colorClasses = '';
+            if (type === 'success') {
+                colorClasses = 'bg-emerald-50 text-emerald-850 border border-emerald-300';
+            } else if (type === 'error') {
+                colorClasses = 'bg-red-50 text-red-850 border border-red-300';
+            } else {
+                colorClasses = 'bg-amber-50 text-amber-850 border border-amber-300';
+            }
+
+            alertBox.className = `p-3 rounded-xl text-xs font-bold border ${colorClasses}`;
+            alertBox.innerText = msg;
+            alertBox.classList.remove('hidden');
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-alert').classList.add('hidden');
+        }
+
+        function closeSafetyModal() {
+            document.getElementById('safety-modal').classList.add('hidden');
+        }
+
+        function downloadReport() {
+            AudioSynth.playClick();
+            const q1 = document.getElementById('reflect-q1').value || "לא הוזנה תשובה";
+            const q2 = document.getElementById('reflect-q2').value || "לא הוזנה תשובה";
+            
+            const reportContent = `--- דוח ביצועים ורפלקציה ---
+נושא: סיפורי יוסף (ל"ז - נ')
+ניקוד שהושג: ${state.gameState.score} מתוך 100
+
+רפלקציה:
+1. איזו חידה עזרה לך?
+${q1}
+
+2. מה למדת על יוסף ואחיו?
+${q2}`;
+
+            const blob = new Blob([reportContent], { type: "text/plain;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `escape_room_report.txt`;
+            link.click();
+        }
+
+        function buildCreatorView() {
+            const listContainer = document.getElementById('creator-levels-list');
+            listContainer.innerHTML = ""; 
+            
+            state.stages.forEach((stage, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-stone-200 space-y-3.5 text-xs";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center border-b pb-2 border-stone-100">
+                        <span class="font-bold text-amber-900 text-sm">התאמת שלב ${index + 1}: ${stage.title}</span>
+                    </div>
+                    
+                    <div class="space-y-1.5">
+                        <label class="block font-bold text-stone-700">סיפור מקדים:</label>
+                        <textarea onchange="updateStageField(${index}, 'story', this.value)" class="w-full p-2 border rounded-lg text-xs" rows="2">${stage.story}</textarea>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block font-bold text-stone-700">השאלה / החידה:</label>
+                        <input type="text" value="${stage.question}" onchange="updateStageField(${index}, 'question', this.value)" class="w-full p-2 border rounded-lg text-xs">
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function updateStageField(index, field, value) {
+            state.stages[index][field] = value;
+        }
+
+        function exportGameConfiguration() {
+            AudioSynth.playSuccess();
+            const configStr = JSON.stringify(state.stages, null, 2);
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = configStr;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            
+            try {
+                document.execCommand('copy');
+                alert("הקוד הועתק בהצלחה!");
+            } catch (err) {
+                alert("העתקה נכשלה, העתק ידנית.");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        function showInstructions() {
+            AudioSynth.playClick();
+            document.getElementById('instructions-modal').classList.remove('hidden');
+            document.getElementById('instructions-modal').classList.add('flex');
+        }
+
+        function closeInstructions() {
+            AudioSynth.playClick();
+            document.getElementById('instructions-modal').classList.add('hidden');
+            document.getElementById('instructions-modal').classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
